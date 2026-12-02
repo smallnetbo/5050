@@ -6,7 +6,8 @@ import { verifyAdminSession } from "@/lib/auth";
 import { saveUploadedFile } from "@/lib/uploads";
 import { syncDatabaseToAgendaData } from "@/lib/sync-seeds";
 import { enqueueDocumentIndex } from "@/lib/pdf-indexer";
-import { ensureDocumentOrderColumn } from "@/lib/document-order";
+import { ensureDocumentOrderColumn, setDocumentGovernmentLevels } from "@/lib/document-order";
+import { inferDocumentGovernmentLevels } from "@/lib/document-levels";
 
 export async function upsertDocumentAction(formData: FormData) {
   const isAuthenticated = await verifyAdminSession();
@@ -20,6 +21,10 @@ export async function upsertDocumentAction(formData: FormData) {
     const department = (formData.get("department") as string) || undefined;
     const description = formData.get("description") as string;
     const featured = formData.get("featured") === "true";
+    const hasGovernmentLevels = formData.has("governmentLevels");
+    const governmentLevelsRaw = hasGovernmentLevels
+      ? (formData.get("governmentLevels") as string)
+      : undefined;
     const file = formData.get("file") as File | null;
 
     const hasExistingFileUrl = formData.has("existingFileUrl");
@@ -80,6 +85,15 @@ export async function upsertDocumentAction(formData: FormData) {
         created.id
       );
       savedId = created.id;
+    }
+
+    if (savedId) {
+      if (hasGovernmentLevels) {
+        await setDocumentGovernmentLevels(savedId, governmentLevelsRaw);
+      } else if (!id) {
+        const inferred = inferDocumentGovernmentLevels({ title, description, category });
+        await setDocumentGovernmentLevels(savedId, inferred);
+      }
     }
 
     if (savedId && (hasNewFile || (!id && fileUrl))) {

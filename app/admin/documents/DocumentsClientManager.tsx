@@ -8,6 +8,12 @@ import { DocumentModalForm } from "./DocumentModalForm";
 import { deleteDocumentAction, saveCategoriesAction, resetCategoriesAction, reindexDocumentAction, reorderDocumentsAction } from "@/lib/actions/documents.actions";
 import { DocumentCategory, DEFAULT_DOCUMENT_CATEGORIES } from "@/components/DocumentHub";
 import {
+  DOCUMENT_GOVERNMENT_LEVELS,
+  GovernmentLevelCode,
+  getGovernmentLevelInfo,
+  resolveDocumentGovernmentLevels,
+} from "@/lib/document-levels";
+import {
   FileText,
   Plus,
   Pencil,
@@ -36,6 +42,7 @@ import {
   ArrowUp,
   ArrowDown,
   GripVertical,
+  Landmark,
 } from "lucide-react";
 
 const LOCAL_STORAGE_KEY = "agenda5050_document_categories";
@@ -53,6 +60,7 @@ export function DocumentsClientManager({ initialDocuments, initialCategories }: 
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [activeLevel, setActiveLevel] = useState<"all" | GovernmentLevelCode>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -327,8 +335,14 @@ export function DocumentsClientManager({ initialDocuments, initialCategories }: 
     }).length;
   };
 
+  const getLevelDocCount = (lvlId: "all" | GovernmentLevelCode) => {
+    if (lvlId === "all") return documents.length;
+    return documents.filter((d) => resolveDocumentGovernmentLevels(d).includes(lvlId)).length;
+  };
+
   const filteredDocs = documents.filter((doc) => {
     const currentCatObj = categoriesList.find((c) => c.id === activeCategory);
+    const docLevels = resolveDocumentGovernmentLevels(doc);
     const matchesCategory =
       activeCategory === "all"
         ? true
@@ -337,12 +351,16 @@ export function DocumentsClientManager({ initialDocuments, initialCategories }: 
         : doc.category.toLowerCase().includes(activeCategory.toLowerCase()) ||
           (currentCatObj && doc.category.toLowerCase().includes(currentCatObj.label.toLowerCase()));
 
-    const matchesSearch =
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (doc.department && doc.department.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesLevel = activeLevel === "all" ? true : docLevels.includes(activeLevel);
 
-    return matchesCategory && matchesSearch;
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      doc.title.toLowerCase().includes(q) ||
+      doc.description.toLowerCase().includes(q) ||
+      (doc.department && doc.department.toLowerCase().includes(q)) ||
+      docLevels.some((code) => code.toLowerCase().includes(q));
+
+    return matchesCategory && matchesLevel && matchesSearch;
   });
 
   const handleCreateNew = () => {
@@ -473,6 +491,44 @@ export function DocumentsClientManager({ initialDocuments, initialCategories }: 
         </div>
       </div>
 
+      {/* Filtro rápido por Nivel de Gobierno */}
+      <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
+          <Landmark size={13} className="text-emerald-500" />
+          <span>Nivel de Gobierno:</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => setActiveLevel("all")}
+          className={`px-3 py-1 rounded-xl text-xs font-black transition ${
+            activeLevel === "all"
+              ? "bg-emerald-500 text-[#0F2942] shadow-2xs"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          }`}
+        >
+          Todos ({getLevelDocCount("all")})
+        </button>
+        {DOCUMENT_GOVERNMENT_LEVELS.map((lvl) => {
+          const isSelected = activeLevel === lvl.id;
+          const cnt = getLevelDocCount(lvl.id);
+          return (
+            <button
+              key={lvl.id}
+              type="button"
+              onClick={() => setActiveLevel(isSelected ? "all" : lvl.id)}
+              title={lvl.fullName}
+              className={`px-3 py-1 rounded-xl text-xs font-black transition ${
+                isSelected
+                  ? "bg-emerald-500 text-[#0F2942] shadow-2xs"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              {lvl.label} ({cnt})
+            </button>
+          );
+        })}
+      </div>
+
       {reorderStatus && (
         <div
           className={`p-3.5 rounded-2xl text-xs font-black border animate-in fade-in ${
@@ -550,6 +606,22 @@ export function DocumentsClientManager({ initialDocuments, initialCategories }: 
                       <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase ${badgeCls}`}>
                         {doc.category}
                       </span>
+
+                      {resolveDocumentGovernmentLevels(doc).map((lvlCode) => {
+                        const lvlMeta = getGovernmentLevelInfo(lvlCode);
+                        return (
+                          <span
+                            key={lvlCode}
+                            title={lvlMeta?.fullName || lvlCode}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase ${
+                              lvlMeta?.badgeStyle ||
+                              "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300/40"
+                            }`}
+                          >
+                            {lvlCode}
+                          </span>
+                        );
+                      })}
 
                       {doc.featured && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-amber-700 dark:text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 rounded-full">

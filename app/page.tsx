@@ -10,6 +10,7 @@ import { Timeline } from "@/components/Timeline";
 import { MultimediaHub } from "@/components/MultimediaHub";
 import { InteractiveNewsGallery3 } from "@/components/InteractiveNewsGallery3";
 import { DocumentHub } from "@/components/DocumentHub";
+import { DOCUMENT_GOVERNMENT_LEVELS } from "@/lib/document-levels";
 import { CitizenFeedback } from "@/components/CitizenFeedback";
 import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -47,6 +48,7 @@ export default async function Home() {
           <DocumentHub
             documents={landingData.documents}
             initialCategories={landingData.documentCategories}
+            governmentLevels={DOCUMENT_GOVERNMENT_LEVELS}
           />
         );
       case "LevelCommitments":

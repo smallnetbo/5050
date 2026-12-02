@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/db";
-import { getDocumentOrderMap, sortDocumentsByOrder } from "@/lib/document-order";
+import {
+  getDocumentGovernmentLevelsMap,
+  getDocumentOrderMap,
+  sortDocumentsByOrder,
+} from "@/lib/document-order";
+import { resolveDocumentGovernmentLevels } from "@/lib/document-levels";
 import {
   pillars as defaultPillars,
   milestones as defaultMilestones,
@@ -132,7 +137,10 @@ export async function getLandingData() {
         }))
       : defaultDepartments;
 
-    const docOrderMap = await getDocumentOrderMap();
+    const [docOrderMap, docGovMap] = await Promise.all([
+      getDocumentOrderMap(),
+      getDocumentGovernmentLevelsMap(),
+    ]);
     const sortedDbDocuments = sortDocumentsByOrder(dbDocuments, docOrderMap);
 
     const mappedDocuments: DocumentItem[] = sortedDbDocuments.length > 0
@@ -140,6 +148,7 @@ export async function getLandingData() {
           id: doc.id,
           title: doc.title,
           category: doc.category as any,
+          governmentLevels: resolveDocumentGovernmentLevels(doc, docGovMap.get(doc.id)),
           department: doc.department || undefined,
           date: doc.date,
           fileUrl: doc.fileUrl || undefined,

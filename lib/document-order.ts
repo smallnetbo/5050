@@ -1,10 +1,16 @@
 import { prisma } from "@/lib/db";
+import {
+  GovernmentLevelCode,
+  inferDocumentGovernmentLevels,
+  parseGovernmentLevels,
+  serializeGovernmentLevels,
+} from "@/lib/document-levels";
 
 let ensurePromise: Promise<void> | null = null;
 
 /**
- * Ensures the "order" column exists on the SQLite "DocumentItem" table
- * and initializes existing rows in createdAt DESC order on first run.
+ * Ensures the "order" and "governmentLevel" columns exist on the SQLite "DocumentItem" table
+ * and initializes existing rows on first run.
  */
 export async function ensureDocumentOrderColumn(): Promise<void> {
   if (!ensurePromise) {
@@ -27,6 +33,31 @@ export async function ensureDocumentOrderColumn(): Promise<void> {
               i,
               rows[i].id
             );
+          }
+        }
+
+        const hasGovLevel = columns.some((c) => c.name === "governmentLevel");
+        if (!hasGovLevel) {
+          await prisma.$executeRawUnsafe(
+            `ALTER TABLE "DocumentItem" ADD COLUMN "governmentLevel" TEXT;`
+          );
+          const docRows = await prisma.$queryRawUnsafe<
+            Array<{
+              id: string;
+              title: string | null;
+              description: string | null;
+              category: string | null;
+            }>
+          >(`SELECT "id", "title", "description", "category" FROM "DocumentItem";`);
+          for (const row of docRows) {
+            const inferred = inferDocumentGovernmentLevels(row);
+            if (inferred.length > 0) {
+              await prisma.$executeRawUnsafe(
+                `UPDATE "DocumentItem" SET "governmentLevel" = ? WHERE "id" = ?;`,
+                serializeGovernmentLevels(inferred),
+                row.id
+              );
+            }
           }
         }
       } catch (err) {
@@ -55,6 +86,42 @@ export async function getDocumentOrderMap(): Promise<Map<string, number>> {
     console.warn("No se pudo leer el orden de documentos:", err);
   }
   return map;
+}
+
+/**
+ * Fetches a map of document ID -> persisted governmentLevel string (or null) from SQLite.
+ */
+export async function getDocumentGovernmentLevelsMap(): Promise<Map<string, string | null>> {
+  const map = new Map<string, string | null>();
+  try {
+    await ensureDocumentOrderColumn();
+    const rows = await prisma.$queryRawUnsafe<
+      Array<{ id: string; governmentLevel: string | null }>
+    >(`SELECT "id", "governmentLevel" FROM "DocumentItem";`);
+    for (const row of rows) {
+      map.set(row.id, row.governmentLevel ?? null);
+    }
+  } catch (err) {
+    console.warn("No se pudo leer el nivel de gobierno de documentos:", err);
+  }
+  return map;
+}
+
+/**
+ * Persists the governmentLevel value for a specific document ID in SQLite.
+ */
+export async function setDocumentGovernmentLevels(
+  id: string,
+  levels: GovernmentLevelCode[] | string[] | string | null | undefined
+): Promise<void> {
+  await ensureDocumentOrderColumn();
+  const parsed = parseGovernmentLevels(levels);
+  const serialized = serializeGovernmentLevels(parsed);
+  await prisma.$executeRawUnsafe(
+    `UPDATE "DocumentItem" SET "governmentLevel" = ? WHERE "id" = ?;`,
+    serialized,
+    id
+  );
 }
 
 /**

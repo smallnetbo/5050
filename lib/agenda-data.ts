@@ -1,3 +1,6 @@
+import type { GovernmentLevelCode } from "./document-levels";
+export type { GovernmentLevelCode } from "./document-levels";
+
 export interface MonitorConfig {
   sectionBadge: string;
   sectionTitle: string;
@@ -68,6 +71,7 @@ export interface DocumentItem {
   id: string;
   title: string;
   category: "Acuerdo" | "Acta" | "Presentación" | "Anexo" | "Proyecto de Ley" | "Decreto" | string;
+  governmentLevels?: GovernmentLevelCode[];
   department?: string;
   date: string;
   fileUrl?: string;
@@ -688,9 +692,62 @@ export const departmentsData: DepartmentData[] = [
 
 export const documentsList: DocumentItem[] = [
   {
+    "id": "cmx69pm3g000ljuzgbv8t842o",
+    "title": "ACTA TÉCNICA SAM - SEGURIDAD CIUDADANA",
+    "category": "Acta",
+    "governmentLevels": ["GAM"],
+    "date": "27/11/2026",
+    "fileSize": "839.6 KB",
+    "fileUrl": "/uploads/documents/2026-11-27-acta-t-cnica-sam-seguridad-ciudadana-1796224535479.pdf",
+    "description": "ACTA TÉCNICA SAM - SEGURIDAD CIUDADANA",
+    "downloadsCount": 0,
+    "featured": false,
+    "order": -3
+  },
+  {
+    "id": "cmx69ndej000ijuzggrbyfcmi",
+    "title": "ACTA TÉCNICA SAM - RÉGIMEN LABORAL MUNICIPAL",
+    "category": "Acta",
+    "governmentLevels": ["GAM"],
+    "date": "27/11/2026",
+    "fileSize": "550.8 KB",
+    "fileUrl": "/uploads/documents/2026-11-27-acta-t-cnica-sam-r-gimen-laboral-municipal-1796224430827.pdf",
+    "description": "ACTA TÉCNICA SAM - RÉGIMEN LABORAL MUNICIPAL",
+    "downloadsCount": 0,
+    "featured": false,
+    "order": -2
+  },
+  {
+    "id": "cmx69hg93000fjuzgaaz1u538",
+    "title": "ACTA TÉCNICA SAM - INSPECCIÓN TÉCNICA VEHICULAR",
+    "category": "Acta",
+    "governmentLevels": ["GAM"],
+    "date": "27/11/2026",
+    "fileSize": "564.5 KB",
+    "fileUrl": "/uploads/documents/2026-11-27-acta-t-cnica-sam-inspecci-n-t-cnica-vehicular-1796224154632.pdf",
+    "description": "ACTA TÉCNICA SAM - INSPECCIÓN TÉCNICA VEHICULAR",
+    "downloadsCount": 0,
+    "featured": false,
+    "order": -1
+  },
+  {
+    "id": "cmx69esqn000bjuzg6pi9pj58",
+    "title": "ACTA TÉCNICA SAM - CONTRATACIONES PÚBLICAS",
+    "category": "Acta",
+    "governmentLevels": ["GAM"],
+    "date": "27/11/2026",
+    "fileSize": "772.9 KB",
+    "fileUrl": "/uploads/documents/2026-11-27-acta-t-cnica-sam-contrataciones-p-blicas-1796224030817.pdf",
+    "description": "ACTA TÉCNICA SAM - CONTRATACIONES PÚBLICAS",
+    "downloadsCount": 0,
+    "featured": false,
+    "order": 0
+  },
+  {
     "id": "cmwl6ipxf0001itilg3ifuqw0",
     "title": "AGENDA 50/50 ACTA REUNIÓN CON EL SISTEMA ASOCIATIVO MUNICIPAL",
     "category": "Acta",
+    "governmentLevels": ["NCE", "GAM"],
     "department": "La Paz",
     "date": "16/11/2026",
     "fileSize": "1.1 MB",
@@ -704,6 +761,7 @@ export const documentsList: DocumentItem[] = [
     "id": "cmwl6bpfd0000itil4vh9awka",
     "title": "ACTA DE REUNIÓN TÉCNICA - AGENDA 50/50 GOBIERNO AUTÓNOMO REGIONAL DEL GRAN CHACO – NIVEL CENTRAL DEL ESTADO",
     "category": "Acta",
+    "governmentLevels": ["NCE", "GAR"],
     "department": "Yacuiba",
     "date": "06/11/2026",
     "fileSize": "1.6 MB",
@@ -717,6 +775,7 @@ export const documentsList: DocumentItem[] = [
     "id": "cmv5qsmn900019rjpk9ung5dm",
     "title": "CONCLUSIONES – REUNIÓN DE COBIJA, PANDO",
     "category": "Acta",
+    "governmentLevels": ["NCE", "GAD"],
     "department": "Cobija",
     "date": "12/10/2026",
     "fileSize": "2.4 MB",
@@ -730,6 +789,7 @@ export const documentsList: DocumentItem[] = [
     "id": "cmv5pp52u00009rjp1di5qodv",
     "title": "Acta de reunión entre el Viceministerio de Autonomías y Tierras con la Coordinadora Nacional de Autonomías Indígena Originaria Campesinas CONAIOC",
     "category": "Acta",
+    "governmentLevels": ["NCE", "GAIOC"],
     "date": "12/09/2026",
     "fileSize": "1.8 MB",
     "fileUrl": "/uploads/documents/acta-de-reuni-n-entre-el-viceministerio-de-autonom-as-y-tierras-con-la-conaioc-1791837355925-1795209480938.pdf",
@@ -742,6 +802,7 @@ export const documentsList: DocumentItem[] = [
     "id": "cmuzjj5mu0000dpvbiyb6hjhh",
     "title": "ACTA DE REUNIÓN INFORMATIVA, EVALUACIÓN Y DETERMINACIÓN DE LA FAM-BOLIVIA, LAS AMDEs y GOBIERNO NACIONAL - MESA TÉCNICA sobre el Acuerdo 50/50",
     "category": "Acta",
+    "governmentLevels": ["NCE", "GAM"],
     "date": "23/09/2026",
     "fileSize": "1.5 MB",
     "fileUrl": "/uploads/documents/acta---reunio-n-sam-gob-23-09-26-1791464202091-1795209428355.pdf",
@@ -754,6 +815,7 @@ export const documentsList: DocumentItem[] = [
     "id": "doc-2",
     "title": "Acuerdo N° 002/2026 - GAM de Capitales y El Alto",
     "category": "Acuerdo",
+    "governmentLevels": ["NCE", "GAM"],
     "date": "29/09/2026",
     "fileSize": "600.4 KB",
     "fileUrl": "/uploads/documents/acuerdo-n-002-2026-agenda-50-50-1791410091154-1795209355642.pdf",
@@ -766,6 +828,7 @@ export const documentsList: DocumentItem[] = [
     "id": "doc-1",
     "title": "Acuerdo N° 001/2026 - Firma de Sucre (5 de Agosto de 2026)",
     "category": "Acuerdo",
+    "governmentLevels": ["NCE", "GAD"],
     "date": "05/08/2026",
     "fileSize": "1.5 MB",
     "fileUrl": "/Acuerdo-001-2026-Agenda-50-50.pdf",

@@ -5,8 +5,14 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { DocumentItem } from "@/lib/agenda-data";
 import { upsertDocumentAction } from "@/lib/actions/documents.actions";
 import { uploadFileWithProgress, formatBytes } from "@/lib/client-upload";
-import { X, Upload, FileText, Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { X, Upload, FileText, Loader2, CheckCircle2, AlertCircle, Trash2, Landmark, Check } from "lucide-react";
 import { DocumentCategory, DEFAULT_DOCUMENT_CATEGORIES } from "@/components/DocumentHub";
+import {
+  DOCUMENT_GOVERNMENT_LEVELS,
+  GovernmentLevelCode,
+  resolveDocumentGovernmentLevels,
+  serializeGovernmentLevels,
+} from "@/lib/document-levels";
 
 interface Props {
   document?: DocumentItem | null;
@@ -32,6 +38,9 @@ export function DocumentModalForm({ document, onClose, onSaved, availableCategor
 
   const [title, setTitle] = useState(document?.title || "");
   const [category, setCategory] = useState(document?.category || "Acuerdo");
+  const [governmentLevels, setGovernmentLevels] = useState<GovernmentLevelCode[]>(() =>
+    document ? resolveDocumentGovernmentLevels(document) : []
+  );
   const [date, setDate] = useState(document?.date || "05/08/2026");
   const [department, setDepartment] = useState(document?.department || "");
   const [description, setDescription] = useState(document?.description || "");
@@ -39,6 +48,12 @@ export function DocumentModalForm({ document, onClose, onSaved, availableCategor
   const [fileUrl, setFileUrl] = useState(document?.fileUrl || "");
   const [fileSize, setFileSize] = useState(document?.fileSize || "1.0 MB");
   const [pdfFile, setPdfFile] = useState<File | null>(null);
+
+  const toggleGovernmentLevel = (code: GovernmentLevelCode) => {
+    setGovernmentLevels((prev) =>
+      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +83,7 @@ export function DocumentModalForm({ document, onClose, onSaved, availableCategor
       if (document?.id) formData.append("id", document.id);
       formData.append("title", title);
       formData.append("category", category);
+      formData.append("governmentLevels", serializeGovernmentLevels(governmentLevels));
       formData.append("date", date);
       formData.append("department", department);
       formData.append("description", description);
@@ -180,6 +196,46 @@ export function DocumentModalForm({ document, onClose, onSaved, availableCategor
                 className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111A] text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
+          </div>
+
+          {/* Nivel de Gobierno (NCE, GAD, GAM, GAR, GAIOC) */}
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <Landmark size={14} className="text-emerald-500" />
+              <span>Nivel de Gobierno Asociado (NCE, GAD, GAM, GAR, GAIOC)</span>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {DOCUMENT_GOVERNMENT_LEVELS.map((lvl) => {
+                const isSelected = governmentLevels.includes(lvl.id);
+                return (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => toggleGovernmentLevel(lvl.id)}
+                    title={lvl.fullName}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border transition cursor-pointer disabled:opacity-50 ${
+                      isSelected
+                        ? "bg-emerald-500 text-[#0F2942] border-emerald-500 shadow-xs"
+                        : "bg-slate-50 dark:bg-[#0B111A] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-500/50"
+                    }`}
+                  >
+                    {isSelected && <Check size={13} strokeWidth={3} />}
+                    <span>{lvl.label}</span>
+                    <span
+                      className={`text-[10px] font-semibold hidden sm:inline ${
+                        isSelected ? "text-[#0F2942]/80" : "text-slate-400"
+                      }`}
+                    >
+                      · {lvl.fullName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-[11px] text-slate-400 font-medium">
+              Puede seleccionar uno o varios niveles de gobierno vinculados al documento.
+            </p>
           </div>
 
           {/* Departamento Opcional */}

@@ -1,7 +1,12 @@
 import { writeFile, readFile } from "fs/promises";
 import { join } from "path";
 import { prisma } from "@/lib/db";
-import { getDocumentOrderMap, sortDocumentsByOrder } from "@/lib/document-order";
+import {
+  getDocumentGovernmentLevelsMap,
+  getDocumentOrderMap,
+  sortDocumentsByOrder,
+} from "@/lib/document-order";
+import { resolveDocumentGovernmentLevels } from "@/lib/document-levels";
 
 export async function syncDatabaseToAgendaData() {
   try {
@@ -48,13 +53,17 @@ export async function syncDatabaseToAgendaData() {
       order: m.order || 0,
     }));
 
-    const docOrderMap = await getDocumentOrderMap();
+    const [docOrderMap, docGovMap] = await Promise.all([
+      getDocumentOrderMap(),
+      getDocumentGovernmentLevelsMap(),
+    ]);
     const orderedDocs = sortDocumentsByOrder(dbDocs, docOrderMap);
 
     const formattedDocs = orderedDocs.map((d) => ({
       id: d.id,
       title: d.title,
       category: d.category,
+      governmentLevels: resolveDocumentGovernmentLevels(d, docGovMap.get(d.id)),
       department: d.department || undefined,
       date: d.date,
       fileSize: d.fileSize,
