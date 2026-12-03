@@ -531,7 +531,9 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                                 {item.tematica}
                               </span>
                             </div>
-                            <span className="text-[10px] font-mono text-zinc-400 shrink-0">{item.nivel}</span>
+                            <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                              {BOARD_LEVELS[item.nivel]?.shortLabel || item.nivel}
+                            </span>
                           </div>
                           <p className="text-xs text-zinc-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                             {item.entregable}
@@ -562,7 +564,9 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                       <RubroIcon rubro={item.rubro} />
                     </div>
                     <div className="flex items-center gap-1.5" title={item.estado}>
-                      <span className="text-[10px] font-mono text-zinc-400">{item.nivel}</span>
+                      <span className="text-[10px] font-mono text-zinc-400">
+                      {BOARD_LEVELS[item.nivel]?.shortLabel || item.nivel}
+                    </span>
                       <StatusIcon cat={item.cat} />
                     </div>
                   </div>
@@ -601,7 +605,7 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
             >
               <div className="px-6 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between shrink-0">
                 <span className="text-xs font-mono text-zinc-400">
-                  Compromiso #{String(selectedItem.id).padStart(2, "0")} · Sección {selectedItem.nivel}
+                  Compromiso #{String(selectedItem.id).padStart(2, "0")} · {BOARD_LEVELS[selectedItem.nivel]?.shortLabel || selectedItem.nivel}
                 </span>
                 <button
                   type="button"
