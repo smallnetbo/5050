@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { verifyAdminSession } from "@/lib/auth";
+import { DEFAULT_MODULE_CONFIGS } from "@/lib/productos-service";
 
 function revalidateAllProductos() {
   revalidatePath("/", "layout");
@@ -33,18 +34,28 @@ export async function toggleModuleConfigAction(
   const isAuth = await verifyAdminSession();
   if (!isAuth) return { success: false, error: "No autorizado." };
 
+  const def = DEFAULT_MODULE_CONFIGS.find((m) => m.key === key);
+  const label = def?.label ?? key;
+  const enabled = field === "enabled" ? value : (def?.enabled ?? true);
+  const showInNavbar = field === "showInNavbar" ? value : (def?.showInNavbar ?? false);
+
   try {
     if ((prisma as any).siteModuleConfig) {
-      await prisma.siteModuleConfig.update({
+      await prisma.siteModuleConfig.upsert({
         where: { key },
-        data: { [field]: value },
+        update: { [field]: value },
+        create: { key, label, enabled, showInNavbar },
       });
     } else {
       const col = field === "enabled" ? `"enabled"` : `"showInNavbar"`;
       await prisma.$executeRawUnsafe(
-        `UPDATE "SiteModuleConfig" SET ${col} = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "key" = ?;`,
-        value ? 1 : 0,
-        key
+        `INSERT INTO "SiteModuleConfig" ("key", "label", "enabled", "showInNavbar", "updatedAt")
+         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT("key") DO UPDATE SET ${col} = excluded.${col}, "updatedAt" = CURRENT_TIMESTAMP;`,
+        key,
+        label,
+        enabled ? 1 : 0,
+        showInNavbar ? 1 : 0
       );
     }
     revalidateAllProductos();
