@@ -195,12 +195,12 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
   return (
     <section
       id="tablero-compromisos"
-      className="py-16 sm:py-20 bg-white dark:bg-[#0B111A] border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
+      className="h-[100dvh] min-h-[640px] flex flex-col py-12 sm:py-16 bg-white dark:bg-[#0B111A] border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
     >
-      <div className="container-page space-y-6">
+      <div className="container-page flex flex-col gap-6 flex-1 min-h-0">
 
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 shrink-0">
           <div className="max-w-3xl">
             <span className="rounded-md bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-1 text-xs font-black uppercase text-emerald-800 dark:text-emerald-400">
               Matriz de Compromisos
@@ -221,7 +221,7 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
         </div>
 
         {/* Cabecera del Tablero */}
-        <div className="rounded-2xl border border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-xs overflow-hidden">
+        <div className="rounded-2xl border border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-xs overflow-hidden shrink-0">
           <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="flex items-center gap-2.5 shrink-0">
@@ -403,7 +403,7 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
 
         {/* Contenido Principal */}
         {filteredItems.length === 0 ? (
-          <div className="py-20 text-center border border-dashed border-zinc-200 dark:border-slate-800 rounded-xl">
+          <div className="flex-1 min-h-0 flex flex-col items-center justify-center py-12 text-center border border-dashed border-zinc-200 dark:border-slate-800 rounded-xl">
             <p className="text-sm text-zinc-500 dark:text-slate-400">
               No hay compromisos que coincidan con los filtros seleccionados.
             </p>
@@ -416,7 +416,7 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
             </button>
           </div>
         ) : view === "list" ? (
-          <div className="space-y-8">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1.5 space-y-8">
             {BOARD_LEVEL_ORDER.map((code) => {
               const group = filteredItems.filter((i) => i.nivel === code);
               if (group.length === 0) return null;
@@ -492,14 +492,14 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
             })}
           </div>
         ) : view === "kanban" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden custom-scrollbar grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {(["cumplido", "proceso", "programado", "sin_plazo"] as BoardStatusCat[]).map((cat) => {
               const st = BOARD_STATUS_LABELS[cat];
               const colItems = filteredItems.filter((i) => i.cat === cat);
               return (
                 <div
                   key={cat}
-                  className="bg-zinc-50/70 dark:bg-slate-900/60 border border-zinc-200 dark:border-slate-800 rounded-xl p-3 flex flex-col max-h-[75vh]"
+                  className="bg-zinc-50/70 dark:bg-slate-900/60 border border-zinc-200 dark:border-slate-800 rounded-xl p-3 flex flex-col max-h-[60vh] lg:max-h-full lg:h-full min-h-0"
                 >
                   <div className="flex items-center justify-between px-1 pb-2.5 mb-2.5 border-b border-zinc-200 dark:border-slate-800 shrink-0">
                     <div className="flex items-center gap-2">
@@ -549,39 +549,41 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                onClick={() => setSelectedItem(item)}
-                className="group p-4 bg-white dark:bg-slate-900/70 hover:bg-zinc-50/60 dark:hover:bg-slate-800/80 border border-zinc-200 dark:border-slate-800 hover:border-zinc-300 dark:hover:border-slate-700 rounded-xl cursor-pointer transition flex flex-col justify-between gap-3.5"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 group-hover:bg-white dark:group-hover:bg-slate-700 flex items-center justify-center transition">
-                    <RubroIcon rubro={item.rubro} />
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {filteredItems.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => setSelectedItem(item)}
+                  className="group p-4 bg-white dark:bg-slate-900/70 hover:bg-zinc-50/60 dark:hover:bg-slate-800/80 border border-zinc-200 dark:border-slate-800 hover:border-zinc-300 dark:hover:border-slate-700 rounded-xl cursor-pointer transition flex flex-col justify-between gap-3.5"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="w-8 h-8 rounded-lg bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 group-hover:bg-white dark:group-hover:bg-slate-700 flex items-center justify-center transition">
+                      <RubroIcon rubro={item.rubro} />
+                    </div>
+                    <div className="flex items-center gap-1.5" title={item.estado}>
+                      <span className="text-[10px] font-mono text-zinc-400">{item.nivel}</span>
+                      <StatusIcon cat={item.cat} />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5" title={item.estado}>
-                    <span className="text-[10px] font-mono text-zinc-400">{item.nivel}</span>
-                    <StatusIcon cat={item.cat} />
+                  <div>
+                    <h3
+                      className="text-xs font-semibold text-zinc-900 dark:text-white leading-snug line-clamp-2"
+                      title={item.tematica}
+                    >
+                      {item.tematica}
+                    </h3>
+                    <p className="text-[11px] text-zinc-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                      {item.entregable}
+                    </p>
+                  </div>
+                  <div className="pt-2.5 border-t border-zinc-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{item.responsable}</span>
+                    <span className="text-[10px] text-zinc-400 shrink-0">{item.estado}</span>
                   </div>
                 </div>
-                <div>
-                  <h3
-                    className="text-xs font-semibold text-zinc-900 dark:text-white leading-snug line-clamp-2"
-                    title={item.tematica}
-                  >
-                    {item.tematica}
-                  </h3>
-                  <p className="text-[11px] text-zinc-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                    {item.entregable}
-                  </p>
-                </div>
-                <div className="pt-2.5 border-t border-zinc-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-zinc-500 dark:text-slate-400 truncate">{item.responsable}</span>
-                  <span className="text-[10px] text-zinc-400 shrink-0">{item.estado}</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
