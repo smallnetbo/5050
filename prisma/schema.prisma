@@ -30,107 +30,15 @@ model SiteConfig {
 
 // 2. Pilares de Autonomía (Pillars)
 model Pillar {
-  id          Int      @id @default(autoincrement())
-  order       Int      @default(0)
-  title       String
-  category    String   // "Fiscal" | "Competencial" | "Institucional" | "Normativo"
-  iconName    String
-  summary     String
-  actions     String   // Almacenado como JSON array string: ["accion 1", "accion 2"]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-// 18. Control de Visibilidad Global de Productos y Submódulos
-model SiteModuleConfig {
-  key          String   @id // "revista" | "ruta-viva" | "ruta-viva-mapa" | "ruta-viva-timeline" | "ruta-viva-kit" | "semaforizacion-ejecutiva"
-  label        String
-  enabled      Boolean  @default(true)
-  showInNavbar Boolean  @default(true)
-  updatedAt    DateTime @updatedAt
-}
-
-// 19. Revista Digital 50/50 — Ediciones
-model RevistaEdition {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  editionNumber Int
-  title         String
-  subtitle      String
-  periodLabel   String
-  coverImage    String?
-  isVisible     Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  publishedAt   String?
-  order         Int              @default(0)
-  chapters      RevistaChapter[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
-// 20. Revista Digital 50/50 — Capítulos por Edición
-model RevistaChapter {
-  id               String         @id @default(cuid())
-  editionId        String
-  edition          RevistaEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
-  slug             String
-  order            Int            @default(0)
-  kicker           String
-  title            String
-  summary          String
-  content          String
-  quoteText        String?
-  quoteSource      String?
-  linkedActor      String?
-  linkedDocumentId String?
-  linkedMediaId    String?
-  isVisible        Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-
-  @@unique([editionId, slug])
-  @@index([editionId])
-}
-
-// 21. Ruta Viva 50/50 — Sedes Territoriales
-model RutaVivaSede {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  city              String
-  department        String
-  lat               Float
-  lng               Float
-  title             String
-  dateLabel         String
-  actors            String
-  summary           String
-  keyFiguresJson    String   // JSON array string
-  linkedDocumentId  String?
-  linkedChapterSlug String?
-  accent            String   @default("emerald") // "emerald" | "gold" | "red"
-  order             Int      @default(0)
-  isVisible         Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-}
-
-// 22. Ruta Viva 50/50 — Tarjetas del Kit de Redes y Prensa
-model RutaVivaCard {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  category      String
-  subtitle      String
-  heroStat      String
-  heroStatLabel String
-  bulletsJson   String   // JSON array string
-  footerNote    String
-  copyText      String
-  templateType  String   @default("emerald") // "emerald" | "gold" | "red"
-  order         Int      @default(0)
-  isVisible     Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  order     Int      @default(0)
+  title     String
+  category  String // "Fiscal" | "Competencial" | "Institucional" | "Normativo"
+  iconName  String
+  summary   String
+  actions   String // Almacenado como JSON array string: ["accion 1", "accion 2"]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // 3. Hitos de la Agenda (Timeline)
@@ -139,11 +47,11 @@ model Milestone {
   order        Int      @default(0)
   title        String
   dateText     String
-  status       String   // "Cumplido" | "En proceso" | "Programado" | "Meta"
+  status       String // "Cumplido" | "En proceso" | "Programado" | "Meta"
   detail       String
   image        String?
-  documents    String?  // JSON string: [{"name": "Doc.pdf", "size": "3.2MB"}]
-  participants String?  // JSON string: ["MEFP", "9 GAD"]
+  documents    String? // JSON string: [{"name": "Doc.pdf", "size": "3.2MB"}]
+  participants String? // JSON string: ["MEFP", "9 GAD"]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -158,7 +66,7 @@ model DepartmentData {
   adhesionDate       String
   currentFiscalRatio String
   target5050Impact   String
-  keyProjects        String   // JSON string: ["Proyecto 1", "Proyecto 2"]
+  keyProjects        String // JSON string: ["Proyecto 1", "Proyecto 2"]
   mesasCount         Int      @default(0)
   regionalNotes      String
   pathD              String
@@ -169,10 +77,10 @@ model DepartmentData {
 model DocumentItem {
   id             String              @id @default(cuid())
   title          String
-  category       String              // "Acuerdo" | "Proyecto de Ley" | "Decreto" | "Presentación" | "Acta"
+  category       String // "Acuerdo" | "Proyecto de Ley" | "Decreto" | "Presentación" | "Acta"
   department     String?
   date           String
-  fileUrl        String?             // Ruta en /uploads/... o URL
+  fileUrl        String? // Ruta en /uploads/... o URL
   fileSize       String
   description    String
   downloadsCount Int                 @default(0)
@@ -205,204 +113,19 @@ model DocumentPageIndex {
 model MediaItem {
   id          String   @id @default(cuid())
   title       String
-  type        String   // "audios" | "videos" | "medios" | "reuniones" | "webinars"
+  type        String // "audios" | "videos" | "medios" | "reuniones" | "webinars"
   category    String?
-  mediaUrl    String?  // Archivo mp3/mp4 subido o url externa
-  embedUrl    String?  // URL de YouTube/Spotify/Soundcloud para iframe
-  url         String?  // Link a fuente original
-  platform    String?  // "Spotify" | "YouTube" | "SoundCloud" | "TikTok" | "Prensa"
-  coverUrl    String?  // Thumbnail o imagen de portada
-  duration    String?  // Ej. "45 min" o "03:15"
+  mediaUrl    String? // Archivo mp3/mp4 subido o url externa
+  embedUrl    String? // URL de YouTube/Spotify/Soundcloud para iframe
+  url         String? // Link a fuente original
+  platform    String? // "Spotify" | "YouTube" | "SoundCloud" | "TikTok" | "Prensa"
+  coverUrl    String? // Thumbnail o imagen de portada
+  duration    String? // Ej. "45 min" o "03:15"
   date        String?
   description String?
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-}
-
-
-
-// 18. Control de Visibilidad Global de Productos y Submódulos
-model SiteModuleConfig {
-  key          String   @id // "revista" | "ruta-viva" | "ruta-viva-mapa" | "ruta-viva-timeline" | "ruta-viva-kit" | "semaforizacion-ejecutiva"
-  label        String
-  enabled      Boolean  @default(true)
-  showInNavbar Boolean  @default(true)
-  updatedAt    DateTime @updatedAt
-}
-
-// 19. Revista Digital 50/50 — Ediciones
-model RevistaEdition {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  editionNumber Int
-  title         String
-  subtitle      String
-  periodLabel   String
-  coverImage    String?
-  isVisible     Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  publishedAt   String?
-  order         Int              @default(0)
-  chapters      RevistaChapter[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
-// 20. Revista Digital 50/50 — Capítulos por Edición
-model RevistaChapter {
-  id               String         @id @default(cuid())
-  editionId        String
-  edition          RevistaEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
-  slug             String
-  order            Int            @default(0)
-  kicker           String
-  title            String
-  summary          String
-  content          String
-  quoteText        String?
-  quoteSource      String?
-  linkedActor      String?
-  linkedDocumentId String?
-  linkedMediaId    String?
-  isVisible        Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-
-  @@unique([editionId, slug])
-  @@index([editionId])
-}
-
-// 21. Ruta Viva 50/50 — Sedes Territoriales
-model RutaVivaSede {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  city              String
-  department        String
-  lat               Float
-  lng               Float
-  title             String
-  dateLabel         String
-  actors            String
-  summary           String
-  keyFiguresJson    String   // JSON array string
-  linkedDocumentId  String?
-  linkedChapterSlug String?
-  accent            String   @default("emerald") // "emerald" | "gold" | "red"
-  order             Int      @default(0)
-  isVisible         Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-}
-
-// 22. Ruta Viva 50/50 — Tarjetas del Kit de Redes y Prensa
-model RutaVivaCard {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  category      String
-  subtitle      String
-  heroStat      String
-  heroStatLabel String
-  bulletsJson   String   // JSON array string
-  footerNote    String
-  copyText      String
-  templateType  String   @default("emerald") // "emerald" | "gold" | "red"
-  order         Int      @default(0)
-  isVisible     Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-}
-// 18. Control de Visibilidad Global de Productos y Submódulos
-model SiteModuleConfig {
-  key          String   @id // "revista" | "ruta-viva" | "ruta-viva-mapa" | "ruta-viva-timeline" | "ruta-viva-kit" | "semaforizacion-ejecutiva"
-  label        String
-  enabled      Boolean  @default(true)
-  showInNavbar Boolean  @default(true)
-  updatedAt    DateTime @updatedAt
-}
-
-// 19. Revista Digital 50/50 — Ediciones
-model RevistaEdition {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  editionNumber Int
-  title         String
-  subtitle      String
-  periodLabel   String
-  coverImage    String?
-  isVisible     Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  publishedAt   String?
-  order         Int              @default(0)
-  chapters      RevistaChapter[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
-// 20. Revista Digital 50/50 — Capítulos por Edición
-model RevistaChapter {
-  id               String         @id @default(cuid())
-  editionId        String
-  edition          RevistaEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
-  slug             String
-  order            Int            @default(0)
-  kicker           String
-  title            String
-  summary          String
-  content          String
-  quoteText        String?
-  quoteSource      String?
-  linkedActor      String?
-  linkedDocumentId String?
-  linkedMediaId    String?
-  isVisible        Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-
-  @@unique([editionId, slug])
-  @@index([editionId])
-}
-
-// 21. Ruta Viva 50/50 — Sedes Territoriales
-model RutaVivaSede {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  city              String
-  department        String
-  lat               Float
-  lng               Float
-  title             String
-  dateLabel         String
-  actors            String
-  summary           String
-  keyFiguresJson    String   // JSON array string
-  linkedDocumentId  String?
-  linkedChapterSlug String?
-  accent            String   @default("emerald") // "emerald" | "gold" | "red"
-  order             Int      @default(0)
-  isVisible         Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-}
-
-// 22. Ruta Viva 50/50 — Tarjetas del Kit de Redes y Prensa
-model RutaVivaCard {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  category      String
-  subtitle      String
-  heroStat      String
-  heroStatLabel String
-  bulletsJson   String   // JSON array string
-  footerNote    String
-  copyText      String
-  templateType  String   @default("emerald") // "emerald" | "gold" | "red"
-  order         Int      @default(0)
-  isVisible     Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
 }
 
 // 7. Administradores del Sistema / Seguridad CMS
@@ -423,7 +146,7 @@ model AdminUser {
 model FAQItem {
   id        Int      @id @default(autoincrement())
   order     Int      @default(0)
-  category  String   // "General" | "Pacto Fiscal" | "Normativa" | "Transparencia"
+  category  String // "General" | "Pacto Fiscal" | "Normativa" | "Transparencia"
   question  String
   answer    String
   createdAt DateTime @default(now())
@@ -437,7 +160,7 @@ model ConceptStep {
   title     String
   desc      String
   tag       String
-  items     String   // JSON string: ["Recursos", "Competencias", "Decisión"]
+  items     String // JSON string: ["Recursos", "Competencias", "Decisión"]
   updatedAt DateTime @updatedAt
 }
 
@@ -457,140 +180,48 @@ model CitizenProposal {
 
 // 11. Configuración de Monitoreo & Cuenta Regresiva (Monitor.tsx)
 model MonitorConfig {
-  id                    String   @id @default("global")
-  sectionBadge          String   @default("Monitoreo en Tiempo Real")
-  sectionTitle          String   @default("Indicadores & Plazos")
-  sectionSubtitle       String   @default("Seguimiento técnico del avance de los compromisos del Acuerdo N° 001/2026.")
-  showCountdown         Boolean  @default(true)
-  countdownBadge        String   @default("Hito Prioritario en Curso")
-  countdownTitle        String   @default("Cuenta Regresiva: Proyecto de Ley modificación Ley 154")
-  countdownDescription  String   @default("Texto de Proyecto de Ley que permita a los departamentos crear o modificar sus propios impuestos y ampliar su dominio tributario.")
-  countdownResponsible  String?  @default("MEFP + 9 GAD")
-  countdownTargetDate   String   @default("2026-11-03T23:59:59")
-  updatedAt             DateTime @updatedAt
+  id                   String   @id @default("global")
+  sectionBadge         String   @default("Monitoreo en Tiempo Real")
+  sectionTitle         String   @default("Indicadores & Plazos")
+  sectionSubtitle      String   @default("Seguimiento técnico del avance de los compromisos del Acuerdo N° 001/2026.")
+  showCountdown        Boolean  @default(true)
+  countdownBadge       String   @default("Hito Prioritario en Curso")
+  countdownTitle       String   @default("Cuenta Regresiva: Proyecto de Ley modificación Ley 154")
+  countdownDescription String   @default("Texto de Proyecto de Ley que permita a los departamentos crear o modificar sus propios impuestos y ampliar su dominio tributario.")
+  countdownResponsible String?  @default("MEFP + 9 GAD")
+  countdownTargetDate  String   @default("2026-11-03T23:59:59")
+  updatedAt            DateTime @updatedAt
 }
 
 // 12. Indicadores & Plazos de Monitoreo (Monitor.tsx)
 model MonitorMetric {
-  id          Int      @id @default(autoincrement())
-  order       Int      @default(0)
-  title       String   // Nombre del Contador / Hito
-  value       String   // Días restantes o texto destacado
-  description String   // Qué debe entregar / Detalle
-  responsible String?  @default("") // Quién debe cumplir
-  deliverable String?  @default("") // Qué debe entregar
-  deadlineDate String? @default("") // Fecha límite (ej. 2026-10-14)
-  badge       String   @default("Métrica Oficial")
-  category    String?  @default("General")
-  iconName    String   @default("Clock")
-  colorScheme String   @default("emerald") // "emerald" | "amber" | "red" | "blue"
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-// 18. Control de Visibilidad Global de Productos y Submódulos
-model SiteModuleConfig {
-  key          String   @id // "revista" | "ruta-viva" | "ruta-viva-mapa" | "ruta-viva-timeline" | "ruta-viva-kit" | "semaforizacion-ejecutiva"
-  label        String
-  enabled      Boolean  @default(true)
-  showInNavbar Boolean  @default(true)
+  id           Int      @id @default(autoincrement())
+  order        Int      @default(0)
+  title        String // Nombre del Contador / Hito
+  value        String // Días restantes o texto destacado
+  description  String // Qué debe entregar / Detalle
+  responsible  String?  @default("") // Quién debe cumplir
+  deliverable  String?  @default("") // Qué debe entregar
+  deadlineDate String?  @default("") // Fecha límite (ej. 2026-10-14)
+  badge        String   @default("Métrica Oficial")
+  category     String?  @default("General")
+  iconName     String   @default("Clock")
+  colorScheme  String   @default("emerald") // "emerald" | "amber" | "red" | "blue"
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-}
-
-// 19. Revista Digital 50/50 — Ediciones
-model RevistaEdition {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  editionNumber Int
-  title         String
-  subtitle      String
-  periodLabel   String
-  coverImage    String?
-  isVisible     Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  publishedAt   String?
-  order         Int              @default(0)
-  chapters      RevistaChapter[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
-// 20. Revista Digital 50/50 — Capítulos por Edición
-model RevistaChapter {
-  id               String         @id @default(cuid())
-  editionId        String
-  edition          RevistaEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
-  slug             String
-  order            Int            @default(0)
-  kicker           String
-  title            String
-  summary          String
-  content          String
-  quoteText        String?
-  quoteSource      String?
-  linkedActor      String?
-  linkedDocumentId String?
-  linkedMediaId    String?
-  isVisible        Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-
-  @@unique([editionId, slug])
-  @@index([editionId])
-}
-
-// 21. Ruta Viva 50/50 — Sedes Territoriales
-model RutaVivaSede {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  city              String
-  department        String
-  lat               Float
-  lng               Float
-  title             String
-  dateLabel         String
-  actors            String
-  summary           String
-  keyFiguresJson    String   // JSON array string
-  linkedDocumentId  String?
-  linkedChapterSlug String?
-  accent            String   @default("emerald") // "emerald" | "gold" | "red"
-  order             Int      @default(0)
-  isVisible         Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-}
-
-// 22. Ruta Viva 50/50 — Tarjetas del Kit de Redes y Prensa
-model RutaVivaCard {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  category      String
-  subtitle      String
-  heroStat      String
-  heroStatLabel String
-  bulletsJson   String   // JSON array string
-  footerNote    String
-  copyText      String
-  templateType  String   @default("emerald") // "emerald" | "gold" | "red"
-  order         Int      @default(0)
-  isVisible     Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
 }
 
 // 13. Compromisos por Nivel (LevelCommitments.tsx)
 model LevelCommitment {
   id           String   @id @default(cuid())
-  levelId      String   // "nce" | "gad" | "gam" | "conjunto"
-  levelName    String   // "Presidente / Gobierno Nacional (NCE)", etc.
-  commitment   String   // Nombre del compromiso
-  deliverable  String   // ¿Qué debe entregar realmente?
-  responsible  String   // Quién
-  status       String   // Estado / Plazo (ej: "14/10/2026", "Sin plazo", "Cumplido")
-  deadlineDate String?  // Formato YYYY-MM-DD
+  levelId      String // "nce" | "gad" | "gam" | "conjunto"
+  levelName    String // "Presidente / Gobierno Nacional (NCE)", etc.
+  commitment   String // Nombre del compromiso
+  deliverable  String // ¿Qué debe entregar realmente?
+  responsible  String // Quién
+  status       String // Estado / Plazo (ej: "14/10/2026", "Sin plazo", "Cumplido")
+  deadlineDate String? // Formato YYYY-MM-DD
   category     String?  @default("General")
   order        Int      @default(0)
   active       Boolean  @default(true)
@@ -601,108 +232,16 @@ model LevelCommitment {
 // 14. Niveles de Gobierno / Categorías de Compromiso (LevelCommitments.tsx Pestañas)
 model CommitmentLevel {
   id          String   @id // "nce", "gad", "gam", "conjunto", etc.
-  name        String   // "Presidente / Gobierno Nacional (NCE)"
-  shortName   String   // "Nivel Central (NCE)"
-  badge       String   // "Ejecutivo Nacional"
-  description String   // "Compromisos normativos, fiscales..."
+  name        String // "Presidente / Gobierno Nacional (NCE)"
+  shortName   String // "Nivel Central (NCE)"
+  badge       String // "Ejecutivo Nacional"
+  description String // "Compromisos normativos, fiscales..."
   iconName    String   @default("Landmark")
   colorScheme String   @default("blue")
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-}
-
-// 18. Control de Visibilidad Global de Productos y Submódulos
-model SiteModuleConfig {
-  key          String   @id // "revista" | "ruta-viva" | "ruta-viva-mapa" | "ruta-viva-timeline" | "ruta-viva-kit" | "semaforizacion-ejecutiva"
-  label        String
-  enabled      Boolean  @default(true)
-  showInNavbar Boolean  @default(true)
-  updatedAt    DateTime @updatedAt
-}
-
-// 19. Revista Digital 50/50 — Ediciones
-model RevistaEdition {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  editionNumber Int
-  title         String
-  subtitle      String
-  periodLabel   String
-  coverImage    String?
-  isVisible     Boolean          @default(true)
-  isFeatured    Boolean          @default(false)
-  publishedAt   String?
-  order         Int              @default(0)
-  chapters      RevistaChapter[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-}
-
-// 20. Revista Digital 50/50 — Capítulos por Edición
-model RevistaChapter {
-  id               String         @id @default(cuid())
-  editionId        String
-  edition          RevistaEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
-  slug             String
-  order            Int            @default(0)
-  kicker           String
-  title            String
-  summary          String
-  content          String
-  quoteText        String?
-  quoteSource      String?
-  linkedActor      String?
-  linkedDocumentId String?
-  linkedMediaId    String?
-  isVisible        Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-
-  @@unique([editionId, slug])
-  @@index([editionId])
-}
-
-// 21. Ruta Viva 50/50 — Sedes Territoriales
-model RutaVivaSede {
-  id                String   @id @default(cuid())
-  slug              String   @unique
-  city              String
-  department        String
-  lat               Float
-  lng               Float
-  title             String
-  dateLabel         String
-  actors            String
-  summary           String
-  keyFiguresJson    String   // JSON array string
-  linkedDocumentId  String?
-  linkedChapterSlug String?
-  accent            String   @default("emerald") // "emerald" | "gold" | "red"
-  order             Int      @default(0)
-  isVisible         Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-}
-
-// 22. Ruta Viva 50/50 — Tarjetas del Kit de Redes y Prensa
-model RutaVivaCard {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  category      String
-  subtitle      String
-  heroStat      String
-  heroStatLabel String
-  bulletsJson   String   // JSON array string
-  footerNote    String
-  copyText      String
-  templateType  String   @default("emerald") // "emerald" | "gold" | "red"
-  order         Int      @default(0)
-  isVisible     Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
 }
 
 // 15. Orden y Visibilidad de Secciones del Portal (CMS)
@@ -730,13 +269,13 @@ model DocCategory {
 // 17. Tablero de Compromisos por Nivel (CommitmentsBoard.tsx)
 model BoardCommitment {
   id          Int      @id @default(autoincrement())
-  nivel       String   // "2.1" | "2.2" | "2.3" | "2.4" | "2.6" | "2.7"
-  rubro       String   // "fiscal" | "energia" | "salud" | "seguridad" | "ley" | "institucional" | "acuerdos" | "datos"
+  nivel       String // "2.1" | "2.2" | "2.3" | "2.4" | "2.6" | "2.7"
+  rubro       String // "fiscal" | "energia" | "salud" | "seguridad" | "ley" | "institucional" | "acuerdos" | "datos"
   tematica    String
   entregable  String
   responsable String
-  estado      String   // "Cumplido", "En proceso", "Noviembre 2026", "Continuo", "Sin plazo", etc.
-  cat         String   // "cumplido" | "proceso" | "programado" | "sin_plazo"
+  estado      String // "Cumplido", "En proceso", "Noviembre 2026", "Continuo", "Sin plazo", etc.
+  cat         String // "cumplido" | "proceso" | "programado" | "sin_plazo"
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -806,7 +345,7 @@ model RutaVivaSede {
   dateLabel         String
   actors            String
   summary           String
-  keyFiguresJson    String   // JSON array string
+  keyFiguresJson    String // JSON array string
   linkedDocumentId  String?
   linkedChapterSlug String?
   accent            String   @default("emerald") // "emerald" | "gold" | "red"
@@ -825,7 +364,7 @@ model RutaVivaCard {
   subtitle      String
   heroStat      String
   heroStatLabel String
-  bulletsJson   String   // JSON array string
+  bulletsJson   String // JSON array string
   footerNote    String
   copyText      String
   templateType  String   @default("emerald") // "emerald" | "gold" | "red"
@@ -834,4 +373,3 @@ model RutaVivaCard {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
-
