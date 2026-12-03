@@ -198,6 +198,28 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
       className="py-16 sm:py-20 bg-white dark:bg-[#0B111A] border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
     >
       <div className="container-page space-y-6">
+
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-3xl">
+            <span className="rounded-md bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-1 text-xs font-black uppercase text-emerald-800 dark:text-emerald-400">
+              Matriz de Compromisos
+            </span>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              Compromisos por Nivel
+            </h2>
+            <p className="mt-2 text-base text-slate-600 dark:text-slate-300 font-medium">
+              Tabla interactiva que detalla los compromisos asumidos entre el Nivel Central y las Entidades Territoriales Autónomas, la entidad responsable y estado de avance.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="px-3.5 py-1.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black">
+              Total: {itemsList.length} Compromisos Oficiales
+            </div>
+          </div>
+        </div>
+
         {/* Cabecera del Tablero */}
         <div className="rounded-2xl border border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-xs overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
@@ -242,15 +264,7 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-zinc-50 dark:hover:bg-slate-700 border border-zinc-200 dark:border-slate-700 rounded-lg transition"
-              title="Descargar matriz filtrada en CSV"
-            >
-              <Download className="w-3.5 h-3.5 text-zinc-500 dark:text-slate-400" />
-              <span>Exportar CSV</span>
-            </button>
+
           </div>
 
           {/* Barra de Controles y Filtros */}
@@ -261,11 +275,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                 <button
                   type="button"
                   onClick={() => setStatusFilter("ALL")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition whitespace-nowrap ${
-                    statusFilter === "ALL"
-                      ? "bg-zinc-900 dark:bg-emerald-500 text-white dark:text-[#0F2942] border-zinc-900 dark:border-emerald-500"
-                      : "bg-white dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700 hover:bg-zinc-50 dark:hover:bg-slate-700"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition whitespace-nowrap ${statusFilter === "ALL"
+                    ? "bg-zinc-900 dark:bg-emerald-500 text-white dark:text-[#0F2942] border-zinc-900 dark:border-emerald-500"
+                    : "bg-white dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700 hover:bg-zinc-50 dark:hover:bg-slate-700"
+                    }`}
                 >
                   <span>Todos</span>
                   <span className="text-[10px] opacity-75 tabular-nums">{counts.total}</span>
@@ -280,11 +293,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                       key={cat}
                       type="button"
                       onClick={() => setStatusFilter(cat)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition whitespace-nowrap ${
-                        active
-                          ? "bg-zinc-900 dark:bg-emerald-500 text-white dark:text-[#0F2942] border-zinc-900 dark:border-emerald-500"
-                          : "bg-white dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700 hover:bg-zinc-50 dark:hover:bg-slate-700"
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition whitespace-nowrap ${active
+                        ? "bg-zinc-900 dark:bg-emerald-500 text-white dark:text-[#0F2942] border-zinc-900 dark:border-emerald-500"
+                        : "bg-white dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border-zinc-200 dark:border-slate-700 hover:bg-zinc-50 dark:hover:bg-slate-700"
+                        }`}
                     >
                       <StatusIcon cat={cat} className="w-3.5 h-3.5 shrink-0" />
                       <span>{meta.title}</span>
@@ -321,11 +333,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                   <button
                     type="button"
                     onClick={() => setView("list")}
-                    className={`p-1.5 rounded-md border transition ${
-                      view === "list"
-                        ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
-                        : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
-                    }`}
+                    className={`p-1.5 rounded-md border transition ${view === "list"
+                      ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
+                      : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
+                      }`}
                     title="1. Lista minimalista agrupada por nivel"
                   >
                     <List className="w-3.5 h-3.5" />
@@ -333,11 +344,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                   <button
                     type="button"
                     onClick={() => setView("kanban")}
-                    className={`p-1.5 rounded-md border transition ${
-                      view === "kanban"
-                        ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
-                        : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
-                    }`}
+                    className={`p-1.5 rounded-md border transition ${view === "kanban"
+                      ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
+                      : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
+                      }`}
                     title="2. Tablero Kanban de 4 columnas"
                   >
                     <Columns3 className="w-3.5 h-3.5" />
@@ -345,11 +355,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                   <button
                     type="button"
                     onClick={() => setView("grid")}
-                    className={`p-1.5 rounded-md border transition ${
-                      view === "grid"
-                        ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
-                        : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
-                    }`}
+                    className={`p-1.5 rounded-md border transition ${view === "grid"
+                      ? "bg-white dark:bg-slate-900 text-zinc-900 dark:text-emerald-400 border-zinc-200 dark:border-slate-700 shadow-2xs"
+                      : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white border-transparent"
+                      }`}
                     title="3. Matriz compacta de iconos"
                   >
                     <Grid2x2 className="w-3.5 h-3.5" />
@@ -364,11 +373,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
               <button
                 type="button"
                 onClick={() => setLevelFilter("ALL")}
-                className={`px-2 py-0.5 rounded text-[11px] font-medium transition whitespace-nowrap ${
-                  levelFilter === "ALL"
-                    ? "bg-zinc-200/80 dark:bg-slate-700 text-zinc-900 dark:text-white"
-                    : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-slate-800"
-                }`}
+                className={`px-2 py-0.5 rounded text-[11px] font-medium transition whitespace-nowrap ${levelFilter === "ALL"
+                  ? "bg-zinc-200/80 dark:bg-slate-700 text-zinc-900 dark:text-white"
+                  : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-slate-800"
+                  }`}
               >
                 Todos ({BOARD_LEVEL_ORDER.length})
               </button>
@@ -380,11 +388,10 @@ export function CommitmentsBoard({ commitments }: CommitmentsBoardProps = {}) {
                     key={code}
                     type="button"
                     onClick={() => setLevelFilter(code)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-medium transition whitespace-nowrap ${
-                      active
-                        ? "bg-zinc-200/80 dark:bg-slate-700 text-zinc-900 dark:text-white"
-                        : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-slate-800"
-                    }`}
+                    className={`px-2 py-0.5 rounded text-[11px] font-medium transition whitespace-nowrap ${active
+                      ? "bg-zinc-200/80 dark:bg-slate-700 text-zinc-900 dark:text-white"
+                      : "text-zinc-500 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-slate-800"
+                      }`}
                   >
                     {lvl.shortLabel} ({levelCounts[code]})
                   </button>
